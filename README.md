@@ -356,6 +356,28 @@ MIT License。你可以自由使用、修改、分发、商用，唯一要求是
 
 MIT License. You may use, modify, distribute and commercialize it freely; the only requirement is to keep the copyright and license notice. See [LICENSE](LICENSE) for the full text.
 
+### 修改与署名（一条请求，不是强制条款）/ Modifying and Crediting (a request, not a term)
+
+**中文**
+
+随便改，改多少都不用问我，也不需要授权 —— MIT 已经把这些权利给你了。
+
+只有一个**请求**（不是法律要求）：如果你改了还发给别人，希望你在说明里带一句
+
+> 基于 TXJ / 极帧社 FrameLab FY 的 Music Cat 修改
+
+实在忘了、懒得写、或者联系不上我，也完全没关系，拿去用就好。如果方便，也可以回来开个 Issue 说一声你改了什么，我会很开心。
+
+**English**
+
+Change whatever you like, as much as you like — no need to ask me, no permission required. MIT already grants you that.
+
+There is exactly one **request** (not a legal requirement): if you modify it and pass it on, I'd love a line like
+
+> based on Music Cat by TXJ / FrameLab FY
+
+If you forget, skip it, or simply can't reach me — that's completely fine, just use it. If you feel like it, opening an Issue to tell me what you changed would make my day.
+
 ---
 
 ## 致谢 / Credits
