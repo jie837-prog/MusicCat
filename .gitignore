@@ -1,0 +1,13 @@
+# 构建产物
+bin/
+obj/
+dist/
+release/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# 本机站点配置（含个人域名，不要提交）
+site.json
