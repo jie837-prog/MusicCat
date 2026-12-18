@@ -14,16 +14,16 @@ public sealed class ChangelogWindow : Window
     private const double W = 432;
     private const double H = 546;
 
-    private static readonly Color TextMain = Color.FromRgb(0xF3, 0xEF, 0xFF);
-    private static readonly Color TextSoft = Color.FromRgb(0x9E, 0x94, 0xBE);
-    private static readonly Color Accent = Color.FromRgb(0x6D, 0x4A, 0xE0);
-    private static readonly Color Accent2 = Color.FromRgb(0x22, 0xD3, 0xEE);
+    private static Color TextMain => Palette.Pal(Color.FromRgb(0xF3, 0xEF, 0xFF));
+    private static Color TextSoft => Palette.Pal(Color.FromRgb(0x9E, 0x94, 0xBE));
+    private static Color Accent => Palette.Pal(Color.FromRgb(0x6D, 0x4A, 0xE0));
+    private static Color Accent2 => Palette.Pal(Color.FromRgb(0x22, 0xD3, 0xEE));
 
     public static ChangelogWindow? Current { get; private set; }
 
     public ChangelogWindow()
     {
-        Title = "Music Cat 更新日志";
+        Title = UiText.ChangelogTitle;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = null;
@@ -72,8 +72,8 @@ public sealed class ChangelogWindow : Window
         {
             CornerRadius = new CornerRadius(18),
             BorderThickness = new Thickness(1),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x38, 0xA7, 0x8B, 0xFA)),
-            Background = new SolidColorBrush(Color.FromArgb(0xF6, 0x0C, 0x0A, 0x16)),
+            BorderBrush = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x38, 0xA7, 0x8B, 0xFA))),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0xF6, 0x0C, 0x0A, 0x16))),
             Effect = new DropShadowEffect
             {
                 Color = Colors.Black,
@@ -119,16 +119,16 @@ public sealed class ChangelogWindow : Window
         };
         titles.Children.Add(new TextBlock
         {
-            Text = "更新日志",
+            Text = UiText.ChangelogHeading,
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
             Foreground = new SolidColorBrush(TextMain)
         });
         titles.Children.Add(new TextBlock
         {
-            Text = "当前版本 " + UpdateService.Current,
+            Text = string.Format(UiText.CurrentVersion, UpdateService.Current),
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x7B, 0x72, 0x9C)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x7B, 0x72, 0x9C))),
             Margin = new Thickness(0, 1, 0, 0)
         });
         Grid.SetColumn(titles, 1);
@@ -141,7 +141,7 @@ public sealed class ChangelogWindow : Window
             CornerRadius = new CornerRadius(9),
             VerticalAlignment = VerticalAlignment.Center,
             Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF))),
             Child = new TextBlock
             {
                 Text = "\u2715",
@@ -151,8 +151,8 @@ public sealed class ChangelogWindow : Window
                 VerticalAlignment = VerticalAlignment.Center
             }
         };
-        close.MouseEnter += (_, _) => close.Background = new SolidColorBrush(Color.FromArgb(0x3A, 0xE0, 0x4A, 0x6D));
-        close.MouseLeave += (_, _) => close.Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+        close.MouseEnter += (_, _) => close.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x3A, 0xE0, 0x4A, 0x6D)));
+        close.MouseLeave += (_, _) => close.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)));
         close.PreviewMouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true;
@@ -183,11 +183,11 @@ public sealed class ChangelogWindow : Window
                 Margin = new Thickness(0, 0, 0, 9),
                 BorderThickness = new Thickness(1),
                 BorderBrush = new SolidColorBrush(newest
-                    ? Color.FromArgb(0x50, 0x9A, 0x7C, 0xFF)
-                    : Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+                    ? Palette.Pal(Color.FromArgb(0x50, 0x9A, 0x7C, 0xFF))
+                    : Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF))),
                 Background = new SolidColorBrush(newest
-                    ? Color.FromArgb(0x1E, 0x6D, 0x4A, 0xE0)
-                    : Color.FromArgb(0x0C, 0xFF, 0xFF, 0xFF))
+                    ? Palette.Pal(Color.FromArgb(0x1E, 0x6D, 0x4A, 0xE0))
+                    : Palette.Pal(Color.FromArgb(0x0C, 0xFF, 0xFF, 0xFF)))
             };
 
             var stack = new StackPanel();
@@ -198,13 +198,13 @@ public sealed class ChangelogWindow : Window
                 Text = "v" + entry.Version,
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(newest ? Color.FromRgb(0xC9, 0xB6, 0xFF) : TextMain)
+                Foreground = new SolidColorBrush(newest ? Palette.Pal(Color.FromRgb(0xC9, 0xB6, 0xFF)) : TextMain)
             });
             head.Children.Add(new TextBlock
             {
                 Text = entry.Date,
                 FontSize = 9.5,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+                Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
                 Margin = new Thickness(8, 2, 0, 0)
             });
             if (newest)
@@ -214,12 +214,12 @@ public sealed class ChangelogWindow : Window
                     CornerRadius = new CornerRadius(5),
                     Padding = new Thickness(5, 1, 5, 1),
                     Margin = new Thickness(8, 1, 0, 0),
-                    Background = new SolidColorBrush(Color.FromArgb(0x40, 0x5C, 0xFF, 0xB0)),
+                    Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x40, 0x5C, 0xFF, 0xB0))),
                     Child = new TextBlock
                     {
-                        Text = "当前",
+                        Text = UiText.CurrentBadge,
                         FontSize = 8.5,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x9C, 0xFF, 0xD0))
+                        Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x9C, 0xFF, 0xD0)))
                     }
                 });
             }
@@ -232,7 +232,7 @@ public sealed class ChangelogWindow : Window
                     Text = "\u00b7 " + note,
                     FontSize = 10.5,
                     LineHeight = 17,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x9C, 0x93, 0xC4)),
+                    Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x9C, 0x93, 0xC4))),
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 5, 0, 0)
                 });
@@ -256,15 +256,15 @@ public sealed class ChangelogWindow : Window
         {
             Padding = new Thickness(18, 8, 18, 12),
             BorderThickness = new Thickness(0, 1, 0, 0),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF))
+            BorderBrush = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF)))
         };
 
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        row.Children.Add(Action("打开下载页", () => SettingsWindow.OpenUrlStatic(UpdateService.SiteUrl)));
-        var done = Action("完成", Close);
+        row.Children.Add(Action(UiText.OpenDownload, () => SettingsWindow.OpenUrlStatic(UpdateService.SiteUrl)));
+        var done = Action(UiText.Done, Close);
         Grid.SetColumn(done, 1);
         row.Children.Add(done);
 
@@ -285,18 +285,18 @@ public sealed class ChangelogWindow : Window
             CornerRadius = new CornerRadius(10),
             Margin = new Thickness(0, 0, 6, 0),
             Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF)),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF))),
             Child = new TextBlock
             {
                 Text = text,
                 FontSize = 10,
-                Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xBF, 0xE6)),
+                Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0xC9, 0xBF, 0xE6))),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             }
         };
-        bd.MouseEnter += (_, _) => bd.Background = new SolidColorBrush(Color.FromArgb(0x4A, 0x6D, 0x4A, 0xE0));
-        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+        bd.MouseEnter += (_, _) => bd.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x4A, 0x6D, 0x4A, 0xE0)));
+        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF)));
         bd.MouseLeftButtonUp += (_, e) => { e.Handled = true; action(); };
         bd.MouseLeftButtonDown += (_, e) => e.Handled = true;
         return bd;

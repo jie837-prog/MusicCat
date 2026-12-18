@@ -18,10 +18,10 @@ public sealed class SettingsWindow : Window
     private const double W = 780;
     private const double H = 584;
 
-    private static readonly Color Accent = Color.FromRgb(0x6D, 0x4A, 0xE0);
-    private static readonly Color Accent2 = Color.FromRgb(0x22, 0xD3, 0xEE);
-    private static readonly Color TextMain = Color.FromRgb(0xF3, 0xEF, 0xFF);
-    private static readonly Color TextSoft = Color.FromRgb(0x9E, 0x94, 0xBE);
+    private static Color Accent => Palette.Pal(Color.FromRgb(0x6D, 0x4A, 0xE0));
+    private static Color Accent2 => Palette.Pal(Color.FromRgb(0x22, 0xD3, 0xEE));
+    private static Color TextMain => Palette.Pal(Color.FromRgb(0xF3, 0xEF, 0xFF));
+    private static Color TextSoft => Palette.Pal(Color.FromRgb(0x9E, 0x94, 0xBE));
 
     public static SettingsWindow? Current { get; private set; }
 
@@ -59,7 +59,7 @@ public sealed class SettingsWindow : Window
     {
         _s = settings;
 
-        Title = "Music Cat 设置";
+        Title = UiText.SettingsTitle;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = null;
@@ -133,6 +133,18 @@ public sealed class SettingsWindow : Window
         try { w?.Close(); } catch { }
     }
 
+    /// <summary>改主题或语言后整窗重建：颜色与文案都是构建时求值的，重建最稳。</summary>
+    private void RebuildSelf()
+    {
+        CatSettings s = _s;
+        Current = null;
+        try { Close(); } catch { }
+        var w = new SettingsWindow(s);
+        Current = w;
+        w.Show();
+        w.Activate();
+    }
+
     public void SelectPage(int index) => _selectPage?.Invoke(index);
 
     public void SaveSnapshot(string path)
@@ -176,8 +188,8 @@ public sealed class SettingsWindow : Window
         {
             CornerRadius = new CornerRadius(20),
             BorderThickness = new Thickness(1),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x38, 0xA7, 0x8B, 0xFA)),
-            Background = new SolidColorBrush(Color.FromArgb(0xF4, 0x0C, 0x0A, 0x16)),
+            BorderBrush = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x38, 0xA7, 0x8B, 0xFA))),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0xF4, 0x0C, 0x0A, 0x16))),
             Effect = new DropShadowEffect
             {
                 Color = Colors.Black,
@@ -249,9 +261,9 @@ public sealed class SettingsWindow : Window
         });
         titles.Children.Add(new TextBlock
         {
-            Text = "桌面打碟猫 · 极帧社 FrameLab FY",
+            Text = UiText.Brand,
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x7B, 0x72, 0x9C)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x7B, 0x72, 0x9C))),
             Margin = new Thickness(0, 1, 0, 0)
         });
         Grid.SetColumn(titles, 1);
@@ -294,7 +306,7 @@ public sealed class SettingsWindow : Window
         var nav = new StackPanel { Margin = new Thickness(12, 10, 6, 10) };
         var pages = new Grid { Margin = new Thickness(4, 4, 0, 4) };
         var navBtns = new List<Border>();
-        string[] names = { "通用", "外观", "功能", "关于" };
+        string[] names = { UiText.NavGeneral, UiText.NavAppearance, UiText.NavFeatures, UiText.NavAbout };
 
         void Select(int index)
         {
@@ -304,7 +316,7 @@ public sealed class SettingsWindow : Window
             for (int i = 0; i < navBtns.Count; i++)
             {
                 bool on = i == index;
-                navBtns[i].Background = new SolidColorBrush(on ? Color.FromArgb(0x3A, 0x8B, 0x6C, 0xFF) : Color.FromArgb(0x00, 0, 0, 0));
+                navBtns[i].Background = new SolidColorBrush(on ? Palette.Pal(Color.FromArgb(0x3A, 0x8B, 0x6C, 0xFF)) : Palette.Pal(Color.FromArgb(0x00, 0, 0, 0)));
                 if (navBtns[i].Child is TextBlock tb)
                 {
                     tb.Foreground = new SolidColorBrush(on ? TextMain : TextSoft);
@@ -324,7 +336,7 @@ public sealed class SettingsWindow : Window
                 CornerRadius = new CornerRadius(11),
                 Margin = new Thickness(0, 2, 0, 2),
                 Padding = new Thickness(14, 0, 10, 0),
-                Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
+                Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0, 0, 0, 0))),
                 Child = new TextBlock
                 {
                     Text = names[i],
@@ -342,26 +354,26 @@ public sealed class SettingsWindow : Window
         // ---------- 通用 ----------
         var general = new StackPanel();
 
-        var sizeCard = Card("尺寸与不透明度");
+        var sizeCard = Card(UiText.CardSize);
         _scale = new ValueSlider(70, 200, _s.Scale * 100, v =>
         {
             _s.Scale = v / 100.0;
             Push();
         }, v => $"{v:0}%");
-        sizeCard.Add(Row("挂件大小", _scale));
+        sizeCard.Add(Row(UiText.RowWidgetSize, _scale));
 
         _opacity = new ValueSlider(40, 100, _s.Opacity * 100, v =>
         {
             _s.Opacity = v / 100.0;
             Push();
         }, v => $"{v:0}%");
-        sizeCard.Add(Row("不透明度", _opacity));
+        sizeCard.Add(Row(UiText.RowOpacity, _opacity));
         general.Children.Add(sizeCard);
 
-        var behave = Card("行为");
-        _topmost = ToggleRow(behave, "始终置顶", _s.AlwaysOnTop, on => { _s.AlwaysOnTop = on; Push(); });
-        _lock = ToggleRow(behave, "锁定位置与大小", _s.Locked, on => { _s.Locked = on; Push(); });
-        _autostart = ToggleRow(behave, "开机自动启动", AutostartService.IsEnabled(), on =>
+        var behave = Card(UiText.CardBehavior);
+        _topmost = ToggleRow(behave, UiText.AlwaysOnTop, _s.AlwaysOnTop, on => { _s.AlwaysOnTop = on; Push(); });
+        _lock = ToggleRow(behave, UiText.LockPosition, _s.Locked, on => { _s.Locked = on; Push(); });
+        _autostart = ToggleRow(behave, UiText.Autostart, AutostartService.IsEnabled(), on =>
         {
             AutostartService.SetEnabled(on);
         });
@@ -370,8 +382,33 @@ public sealed class SettingsWindow : Window
         // ---------- 外观 ----------
         var lookPage = new StackPanel();
 
-        var skinCard = Card("质感");
-        _skin = new Segmented(new[] { "深色磨砂", "透明玻璃", "果冻" }, (int)_s.Skin, i =>
+        // 主题 / 语言：切换后整窗重建，所有取色和文案立刻生效
+        var themeCard = Card(UiText.CardTheme);
+        themeCard.Add(new Segmented(
+            new[] { UiText.ThemeSystem, UiText.ThemeDark, UiText.ThemeLight },
+            (int)_s.Theme, i =>
+            {
+                _s.Theme = (CatTheme)i;
+                CatSettingsStore.Save(_s);
+                ThemeManager.Apply(_s.Theme);
+                RebuildSelf();
+            }));
+        lookPage.Children.Add(themeCard);
+
+        var langCard = Card(UiText.CardLanguage);
+        langCard.Add(new Segmented(
+            new[] { UiText.LangZh, UiText.LangEn },
+            (int)_s.Language, i =>
+            {
+                _s.Language = (CatLanguage)i;
+                UiText.Lang = _s.Language;
+                CatSettingsStore.Save(_s);
+                RebuildSelf();
+            }));
+        lookPage.Children.Add(langCard);
+
+        var skinCard = Card(UiText.CardSkin);
+        _skin = new Segmented(new[] { UiText.SkinDark, UiText.SkinGlass, UiText.SkinJelly }, (int)_s.Skin, i =>
         {
             _s.Skin = (CatSkin)i;
             Push();
@@ -379,9 +416,9 @@ public sealed class SettingsWindow : Window
         skinCard.Add(_skin);
         lookPage.Children.Add(skinCard);
 
-        var content = Card("显示内容");
-        _lyrics = ToggleRow(content, "滚动歌词", _s.ShowLyrics, on => { _s.ShowLyrics = on; Push(); });
-        _progress = ToggleRow(content, "播放进度条", _s.ShowProgress, on => { _s.ShowProgress = on; Push(); });
+        var content = Card(UiText.CardContent);
+        _lyrics = ToggleRow(content, UiText.ShowLyrics, _s.ShowLyrics, on => { _s.ShowLyrics = on; Push(); });
+        _progress = ToggleRow(content, UiText.ShowProgress, _s.ShowProgress, on => { _s.ShowProgress = on; Push(); });
         lookPage.Children.Add(content);
 
         // 收起形态已彻底移除：挂件永远是一个整体，避免再被切成一根进度条。
@@ -389,22 +426,22 @@ public sealed class SettingsWindow : Window
         // ---------- 功能 ----------
         var func = new StackPanel();
 
-        var beatCard = Card("音乐与节拍");
-        _online = ToggleRow(beatCard, "在线歌词", _s.OnlineLyrics, on => { _s.OnlineLyrics = on; Push(); });
+        var beatCard = Card(UiText.CardBeat);
+        _online = ToggleRow(beatCard, UiText.OnlineLyrics, _s.OnlineLyrics, on => { _s.OnlineLyrics = on; Push(); });
         _sens = new ValueSlider(40, 250, _s.Sensitivity * 100, v =>
         {
             _s.Sensitivity = v / 100.0;
             Push();
         }, v => $"{v:0}%");
-        beatCard.Add(Row("节拍灵敏度", _sens));
+        beatCard.Add(Row(UiText.RowSensitivity, _sens));
 
         _volume = new ValueSlider(0, 100, GetSystemVolume() * 100, v => SetSystemVolume(v / 100.0), v => $"{v:0}");
-        beatCard.Add(Row("系统音量", _volume));
+        beatCard.Add(Row(UiText.RowVolume, _volume));
         func.Children.Add(beatCard);
 
         // 运行模式
-        var modeCard = Card("运行模式");
-        _mode = new Segmented(new[] { "性能模式", "省电模式" }, _s.PowerSaver ? 1 : 0, i =>
+        var modeCard = Card(UiText.CardMode);
+        _mode = new Segmented(new[] { UiText.ModePerformance, UiText.ModeSaver }, _s.PowerSaver ? 1 : 0, i =>
         {
             _s.PowerSaver = i == 1;
             Push();
@@ -412,30 +449,30 @@ public sealed class SettingsWindow : Window
         modeCard.Add(_mode);
         modeCard.Add(new TextBlock
         {
-            Text = "省电模式：去掉背后粒子，猫不眨眼、转盘不转、身体不跳、爪子不按，只保留进度条和歌词在动。适合低配电脑。",
+            Text = UiText.SaverHint,
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(6, 8, 6, 2)
         });
         func.Children.Add(modeCard);
 
         // 快捷键
-        var hotCard = Card("快捷键");
+        var hotCard = Card(UiText.CardHotkey);
         _hotkeyBtn = Action(HotkeyText(), BeginHotkeyCapture);
-        hotCard.Add(Row("置顶开关", _hotkeyBtn));
+        hotCard.Add(Row(UiText.RowTopmostHotkey, _hotkeyBtn));
         hotCard.Add(new TextBlock
         {
-            Text = "点按钮后直接按下组合键即可改键，Esc 取消。默认 Alt + Shift + M。",
+            Text = UiText.HotkeyHint,
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(6, 4, 6, 2)
         });
         func.Children.Add(hotCard);
 
         // 多屏镜像
-        var mirrorCard = Card("多屏镜像");
+        var mirrorCard = Card(UiText.CardMirror);
         _mirrorLabel = new TextBlock
         {
             FontSize = 10.5,
@@ -446,13 +483,13 @@ public sealed class SettingsWindow : Window
         _mirrorList = new StackPanel();
         mirrorCard.Add(_mirrorList);
         var mirrorOps = new WrapPanel { Margin = new Thickness(0, 6, 0, 2) };
-        mirrorOps.Children.Add(Action("添加镜像", () =>
+        mirrorOps.Children.Add(Action(UiText.AddMirror, () =>
         {
             if (_s.Mirrors.Count >= 5) return;
             DjWindow.AddMirror();
             RefreshMirrorList();
         }));
-        mirrorOps.Children.Add(Action("移除全部镜像", () =>
+        mirrorOps.Children.Add(Action(UiText.RemoveAllMirrors, () =>
         {
             DjWindow.CloseAllMirrors();
             _s.Mirrors.Clear();
@@ -462,29 +499,29 @@ public sealed class SettingsWindow : Window
         mirrorCard.Add(mirrorOps);
         mirrorCard.Add(new TextBlock
         {
-            Text = "最多 5 个。镜像和主挂件放同一首歌、同一进度，只是各自摆在一块屏上。",
+            Text = UiText.MirrorHint,
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(6, 4, 6, 2)
         });
         func.Children.Add(mirrorCard);
         RefreshMirrorList();
 
-        var ops = Card("快捷操作");
+        var ops = Card(UiText.CardOps);
         var opsRow = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
-        opsRow.Children.Add(Action("重载歌词", () => DjWindow.Current?.ReloadLyricsManually()));
-        opsRow.Children.Add(Action("重置位置", () => DjWindow.Current?.ResetPosition()));
-        opsRow.Children.Add(Action("歌词文件夹", () => OpenFolder(CatSettingsStore.LyricsDir)));
-        opsRow.Children.Add(Action("日志文件夹", () => OpenFolder(LogDir())));
+        opsRow.Children.Add(Action(UiText.ReloadLyrics, () => DjWindow.Current?.ReloadLyricsManually()));
+        opsRow.Children.Add(Action(UiText.ResetPosition, () => DjWindow.Current?.ResetPosition()));
+        opsRow.Children.Add(Action(UiText.LyricsFolder, () => OpenFolder(CatSettingsStore.LyricsDir)));
+        opsRow.Children.Add(Action(UiText.LogFolder, () => OpenFolder(LogDir())));
         ops.Add(opsRow);
         func.Children.Add(ops);
 
         _hint = new TextBlock
         {
-            Text = "提示：滚轮可直接缩放，只有抓到猫身或台面才会拖动；锁定后两者都停用。",
+            Text = UiText.OpsHint,
             FontSize = 9.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(6, 4, 6, 10)
         };
@@ -493,34 +530,41 @@ public sealed class SettingsWindow : Window
         // ---------- 关于 ----------
         var about = new StackPanel();
 
-        var logCard = Card("实时日志");
+        var logCard = Card(UiText.CardLog);
         _logBox = new TextBlock
         {
             FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
             FontSize = 10,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x9C, 0x93, 0xC4)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x9C, 0x93, 0xC4))),
             TextWrapping = TextWrapping.Wrap,
             Text = TailLog(),
             Margin = new Thickness(2, 4, 2, 6)
         };
-        logCard.Add(_logBox);
+        logCard.Add(new ScrollViewer
+        {
+            Content = _logBox,
+            MaxHeight = 132,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Margin = new Thickness(0, 0, 0, 2)
+        });
         var logRow = new WrapPanel();
-        logRow.Children.Add(Action("刷新", () => _logBox.Text = TailLog()));
-        logRow.Children.Add(Action("打开日志文件夹", () => OpenFolder(LogDir())));
+        logRow.Children.Add(Action(UiText.Refresh, () => _logBox.Text = TailLog()));
+        logRow.Children.Add(Action(UiText.OpenLogFolder, () => OpenFolder(LogDir())));
         logCard.Add(logRow);
         about.Children.Add(logCard);
 
-        var linkCard = Card("链接");
+        var linkCard = Card(UiText.CardLinks);
         var links = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
-        links.Children.Add(Action("打开官网", () => OpenUrl(UpdateService.SiteUrl)));
-        links.Children.Add(Action("打开歌词文件夹", () => OpenFolder(CatSettingsStore.LyricsDir)));
+        links.Children.Add(Action(UiText.OpenSite, () => OpenUrl(UpdateService.SiteUrl)));
+        links.Children.Add(Action(UiText.OpenLyricsFolder, () => OpenFolder(CatSettingsStore.LyricsDir)));
         linkCard.Add(links);
         about.Children.Add(linkCard);
 
-        var updCard = Card("版本更新");
+        var updCard = Card(UiText.CardUpdate);
         _updateText = new TextBlock
         {
-            Text = "当前版本 " + UpdateService.Current,
+            Text = string.Format(UiText.CurrentVersion, UpdateService.Current),
             FontSize = 11,
             Foreground = new SolidColorBrush(TextSoft),
             TextWrapping = TextWrapping.Wrap,
@@ -532,7 +576,7 @@ public sealed class SettingsWindow : Window
         {
             Height = 3,
             CornerRadius = new CornerRadius(1.5),
-            Background = new SolidColorBrush(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF)),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF))),
             Margin = new Thickness(2, 4, 2, 8),
             ClipToBounds = true,
             Visibility = Visibility.Collapsed
@@ -552,38 +596,38 @@ public sealed class SettingsWindow : Window
         _progThumb = progThumb;
         updCard.Add(progTrack);
         var updRow = new WrapPanel();
-        updRow.Children.Add(Action("检查更新", () => _ = CheckUpdateAsync()));
-        updRow.Children.Add(Action("打开下载页", () => OpenUrl(UpdateService.SiteUrl)));
+        updRow.Children.Add(Action(UiText.CheckUpdate, () => _ = CheckUpdateAsync()));
+        updRow.Children.Add(Action(UiText.OpenDownload, () => OpenUrl(UpdateService.SiteUrl)));
         updCard.Add(updRow);
         about.Children.Add(updCard);
 
-        var histCard = Card("更新日志");
+        var histCard = Card(UiText.CardChangelog);
         var histRow = new WrapPanel { Margin = new Thickness(0, 4, 0, 2) };
-        histRow.Children.Add(Action("查看历史更新日志", ChangelogWindow.ShowOrFocus));
+        histRow.Children.Add(Action(UiText.ViewHistory, ChangelogWindow.ShowOrFocus));
         histCard.Add(histRow);
         histCard.Add(new TextBlock
         {
-            Text = "历史版本的所有更新内容都在弹窗里，不再占设置页面空间。",
+            Text = UiText.ChangelogHint,
             FontSize = 10,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(2, 4, 2, 4)
         });
         about.Children.Add(histCard);
 
-        var verCard = Card("版本");
+        var verCard = Card(UiText.CardVersion);
         verCard.Add(new TextBlock
         {
-            Text = "Music Cat · 桌面打碟猫   " + UpdateService.Current,
+            Text = UiText.AppName + "   " + UpdateService.Current,
             FontSize = 11,
             Foreground = new SolidColorBrush(TextSoft),
             Margin = new Thickness(2, 2, 2, 6)
         });
         verCard.Add(new TextBlock
         {
-            Text = "极帧社 FrameLab FY",
+            Text = UiText.Author,
             FontSize = 10,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
             Margin = new Thickness(2, 0, 2, 8)
         });
         about.Children.Add(verCard);
@@ -618,36 +662,36 @@ public sealed class SettingsWindow : Window
         try
         {
             string dir = LogDir();
-            if (!System.IO.Directory.Exists(dir)) return "暂无日志";
+            if (!System.IO.Directory.Exists(dir)) return UiText.NoLog;
 
             var file = new System.IO.DirectoryInfo(dir).GetFiles("*.log")
                 .OrderByDescending(f => f.LastWriteTime)
                 .FirstOrDefault();
-            if (file == null) return "暂无日志";
+            if (file == null) return UiText.NoLog;
 
             string[] lines = System.IO.File.ReadAllLines(file.FullName);
             return string.Join("\n", lines.Skip(Math.Max(0, lines.Length - 26)));
         }
         catch
         {
-            return "日志读取失败";
+            return UiText.LogReadFail;
         }
     }
 
     private async Task CheckUpdateAsync()
     {
-        _updateText.Text = "正在检查更新…";
+        _updateText.Text = UiText.Checking;
         StartProgress();
         UpdateInfo? info = await UpdateService.CheckAsync();
         StopProgress();
         if (info == null)
         {
-            _updateText.Text = "连不上更新服务器，请点“打开下载页”手动获取最新版。";
+            _updateText.Text = UiText.UpdateUnreachable;
             return;
         }
         _updateText.Text = info.IsNewer
-            ? "发现新版本 " + info.Version + "，点“打开下载页”获取。" + (string.IsNullOrWhiteSpace(info.Notes) ? "" : "\n" + info.Notes)
-            : "已是最新版本 " + UpdateService.Current + "。";
+            ? string.Format(UiText.UpdateAvailable, info.Version) + (string.IsNullOrWhiteSpace(info.Notes) ? "" : "\n" + info.Notes)
+            : string.Format(UiText.UpToDate, UpdateService.Current);
     }
 
     private static Border WinButton(string glyph, double size, System.Action onClick, bool danger)
@@ -660,7 +704,7 @@ public sealed class SettingsWindow : Window
             Margin = new Thickness(6, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF))),
             Child = new TextBlock
             {
                 Text = glyph,
@@ -671,9 +715,9 @@ public sealed class SettingsWindow : Window
             }
         };
         bd.MouseEnter += (_, _) => bd.Background = new SolidColorBrush(danger
-            ? Color.FromArgb(0x3A, 0xE0, 0x4A, 0x6D)
-            : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
-        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+            ? Palette.Pal(Color.FromArgb(0x3A, 0xE0, 0x4A, 0x6D))
+            : Palette.Pal(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)));
+        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)));
         bd.PreviewMouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true;
@@ -813,7 +857,7 @@ public sealed class SettingsWindow : Window
         {
             Padding = new Thickness(16, 10, 16, 14),
             BorderThickness = new Thickness(0, 1, 0, 0),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF))
+            BorderBrush = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF)))
         };
 
         var row = new Grid();
@@ -821,12 +865,12 @@ public sealed class SettingsWindow : Window
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var left = new StackPanel { Orientation = Orientation.Horizontal };
-        left.Children.Add(Action("完成", CloseCurrent));
-        left.Children.Add(Action("重载歌词", () => DjWindow.Current?.ReloadLyricsManually()));
-        left.Children.Add(Action("回到默认位置", () => DjWindow.Current?.ResetPosition()));
+        left.Children.Add(Action(UiText.Done, CloseCurrent));
+        left.Children.Add(Action(UiText.ReloadLyrics, () => DjWindow.Current?.ReloadLyricsManually()));
+        left.Children.Add(Action(UiText.BackToDefault, () => DjWindow.Current?.ResetPosition()));
         row.Children.Add(left);
 
-        var quit = Action("退出 Music Cat", App.ExitApp);
+        var quit = Action(UiText.QuitApp, App.ExitApp);
         quit.Margin = new Thickness(4, 0, 0, 0);
         Grid.SetColumn(quit, 1);
         row.Children.Add(quit);
@@ -919,7 +963,7 @@ public sealed class SettingsWindow : Window
         {
             Text = text,
             FontSize = 10,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xBF, 0xE6)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0xC9, 0xBF, 0xE6))),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -932,11 +976,11 @@ public sealed class SettingsWindow : Window
             CornerRadius = new CornerRadius(10),
             Margin = new Thickness(0, 0, 6, 0),
             Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF))
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF)))
         };
 
-        bd.MouseEnter += (_, _) => bd.Background = new SolidColorBrush(Color.FromArgb(0x4A, 0x6D, 0x4A, 0xE0));
-        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+        bd.MouseEnter += (_, _) => bd.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x4A, 0x6D, 0x4A, 0xE0)));
+        bd.MouseLeave += (_, _) => bd.Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF)));
         bd.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -996,7 +1040,7 @@ public sealed class SettingsWindow : Window
     private void BeginHotkeyCapture()
     {
         _recording = true;
-        if (_hotkeyBtn.Child is TextBlock tb) tb.Text = "请按下组合键…";
+        if (_hotkeyBtn.Child is TextBlock tb) tb.Text = UiText.PressHotkey;
         Activate();
         Focus();
         Keyboard.Focus(this);
@@ -1036,15 +1080,15 @@ public sealed class SettingsWindow : Window
         _mirrorList.Children.Clear();
 
         int n = _s.Mirrors.Count;
-        if (_mirrorLabel != null) _mirrorLabel.Text = $"已添加 {n} / 5";
+        if (_mirrorLabel != null) _mirrorLabel.Text = string.Format(UiText.MirrorCount, n);
 
         if (n == 0)
         {
             _mirrorList.Children.Add(new TextBlock
             {
-                Text = "还没有镜像。点“添加镜像”会在另一块显示器上开一只同步的打碟猫。",
+                Text = UiText.NoMirror,
                 FontSize = 9.5,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x74, 0x6B, 0x92)),
+                Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x74, 0x6B, 0x92))),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(6, 2, 6, 2)
             });
@@ -1056,9 +1100,9 @@ public sealed class SettingsWindow : Window
         {
             int idx = i;
             string where = screens.Length > 1
-                ? $"显示器 {Math.Min(i + 1, screens.Length - 1) + 1}"
-                : "主屏";
-            _mirrorList.Children.Add(Row($"镜像 {i + 1} · {where}", Action("删除", () =>
+                ? string.Format(UiText.ScreenN, Math.Min(i + 1, screens.Length - 1) + 1)
+                : UiText.PrimaryScreen;
+            _mirrorList.Children.Add(Row(string.Format(UiText.MirrorRow, i + 1, where), Action(UiText.Delete, () =>
             {
                 DjWindow.RemoveMirror(idx);
                 RefreshMirrorList();
@@ -1081,7 +1125,7 @@ internal sealed class CardPanel : StackPanel
             Text = title,
             FontSize = 10,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x7E, 0xB0)),
+            Foreground = new SolidColorBrush(Palette.Pal(Color.FromRgb(0x8A, 0x7E, 0xB0))),
             Margin = new Thickness(2, 0, 0, 6)
         });
 
@@ -1089,9 +1133,9 @@ internal sealed class CardPanel : StackPanel
         {
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(12, 10, 12, 12),
-            Background = new SolidColorBrush(Color.FromArgb(0x0E, 0xFF, 0xFF, 0xFF)),
+            Background = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x0E, 0xFF, 0xFF, 0xFF))),
             BorderThickness = new Thickness(1),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+            BorderBrush = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF))),
             Child = _inner
         };
 
@@ -1177,18 +1221,18 @@ internal sealed class ValueSlider : FrameworkElement
         double ratio = (_value - _min) / (_max - _min);
         double x = 7 + (w - 14) * ratio;
 
-        var rail = new SolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
+        var rail = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)));
         rail.Freeze();
         dc.DrawRoundedRectangle(rail, null, new Rect(7, cy - 2, w - 14, 4), 2, 2);
 
         var fillBrush = new LinearGradientBrush(
-            Color.FromRgb(0x6D, 0x4A, 0xE0),
-            Color.FromRgb(0x22, 0xD3, 0xEE),
+            Palette.Pal(Color.FromRgb(0x6D, 0x4A, 0xE0)),
+            Palette.Pal(Color.FromRgb(0x22, 0xD3, 0xEE)),
             new Point(0, 0.5), new Point(1, 0.5));
         fillBrush.Freeze();
         dc.DrawRoundedRectangle(fillBrush, null, new Rect(7, cy - 2, Math.Max(0, x - 7), 4), 2, 2);
 
-        var glow = new SolidColorBrush(Color.FromArgb(0x3C, 0xA7, 0x8B, 0xFA));
+        var glow = new SolidColorBrush(Palette.Pal(Color.FromArgb(0x3C, 0xA7, 0x8B, 0xFA)));
         glow.Freeze();
         dc.DrawEllipse(glow, null, new Point(x, cy), 9, 9);
 
@@ -1258,8 +1302,8 @@ internal sealed class NeonToggle : Border
     private void Paint(bool animate)
     {
         Background = new SolidColorBrush(_on
-            ? Color.FromRgb(0x6D, 0x4A, 0xE0)
-            : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+            ? Palette.Pal(Color.FromRgb(0x6D, 0x4A, 0xE0))
+            : Palette.Pal(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)));
 
         double to = _on ? 18 : 0;
         if (animate)
@@ -1347,14 +1391,14 @@ internal sealed class Segmented : Grid
             bool on = i == _index;
             _cells[i].Background = on
                 ? new LinearGradientBrush(
-                    Color.FromArgb(0xE0, 0x6D, 0x4A, 0xE0),
-                    Color.FromArgb(0xE0, 0x4A, 0x8C, 0xE0),
+                    Palette.Pal(Color.FromArgb(0xE0, 0x6D, 0x4A, 0xE0)),
+                    Palette.Pal(Color.FromArgb(0xE0, 0x4A, 0x8C, 0xE0)),
                     new Point(0, 0), new Point(1, 1))
-                : new SolidColorBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF));
+                : new SolidColorBrush(Palette.Pal(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF)));
 
             _texts[i].Foreground = on
                 ? Brushes.White
-                : new SolidColorBrush(Color.FromRgb(0x8E, 0x84, 0xAD));
+                : new SolidColorBrush(Palette.Pal(Color.FromRgb(0x6A, 0x62, 0x86)));
         }
     }
 }

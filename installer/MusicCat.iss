@@ -1,5 +1,5 @@
 #define MyAppName "Music Cat"
-#define MyAppVersion "1.7.2"
+#define MyAppVersion "1.8.0"
 #define MyAppPublisher "极帧社 FrameLab FY"
 #define MyAppExeName "MusicCat.exe"
 

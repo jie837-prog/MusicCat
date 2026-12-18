@@ -58,8 +58,9 @@ public partial class App : Application
 
         base.OnStartup(e);
 
-        ThemeManager.Refresh();
         Settings = CatSettingsStore.Load();
+        UiText.Lang = Settings.Language;
+        ThemeManager.Apply(Settings.Theme);
         SiteConfig.LoadLocal();
         AutostartService.SyncFromRegistry();
 

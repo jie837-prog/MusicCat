@@ -29,23 +29,40 @@ public sealed class DjCatView : FrameworkElement
     private double[] _padGlow = new double[8];
 
     // 猫
-    private static readonly Color FurDeep = Color.FromRgb(0x09, 0x09, 0x0C);
-    private static readonly Color FurMid = Color.FromRgb(0x0D, 0x0D, 0x11);
-    private static readonly Color FurLight = Color.FromRgb(0x16, 0x16, 0x1C);
-    private static readonly Color FurRim = Color.FromRgb(0x36, 0x36, 0x42);
-    private static readonly Color EarInner = Color.FromRgb(0xB8, 0x3F, 0x6B);
-    private static readonly Color EyeGlow = Color.FromRgb(0xE8, 0xFF, 0x38);
-    private static readonly Color NosePink = Color.FromRgb(0xD9, 0x6B, 0x93);
+    private static Color FurDeep => Palette.Pal(Color.FromRgb(0x09, 0x09, 0x0C));
+    private static Color FurMid => Palette.Pal(Color.FromRgb(0x0D, 0x0D, 0x11));
+    private static Color FurLight => Palette.Pal(Color.FromRgb(0x16, 0x16, 0x1C));
+    private static Color FurRim => Palette.Pal(Color.FromRgb(0x36, 0x36, 0x42));
+    private static Color EarInner => Palette.Pal(Color.FromRgb(0xB8, 0x3F, 0x6B));
+    private static Color EyeGlow => Palette.Pal(Color.FromRgb(0xE8, 0xFF, 0x38));
+    private static Color NosePink => Palette.Pal(Color.FromRgb(0xD9, 0x6B, 0x93));
 
     // 霓虹
-    private static readonly Color Cyan = Color.FromRgb(0x2B, 0xE6, 0xF0);
-    private static readonly Color Violet = Color.FromRgb(0x8B, 0x6C, 0xFF);
-    private static readonly Color Pink = Color.FromRgb(0xFF, 0x63, 0xB0);
-    private static readonly Color Amber = Color.FromRgb(0xFF, 0xC4, 0x4D);
-    private static readonly Color Mint = Color.FromRgb(0x5C, 0xFF, 0xB0);
+    private static Color Cyan => Palette.Pal(Color.FromRgb(0x2B, 0xE6, 0xF0));
+    private static Color Violet => Palette.Pal(Color.FromRgb(0x8B, 0x6C, 0xFF));
+    private static Color Pink => Palette.Pal(Color.FromRgb(0xFF, 0x63, 0xB0));
+    private static Color Amber => Palette.Pal(Color.FromRgb(0xFF, 0xC4, 0x4D));
+    private static Color Mint => Palette.Pal(Color.FromRgb(0x5C, 0xFF, 0xB0));
 
     // 每帧都在重绘，画刷必须复用，否则 30fps 就是每秒上千个新对象
     private static readonly Dictionary<uint, SolidColorBrush> BrushCache = new();
+
+    private static bool _lightMode;
+
+    /// <summary>
+    /// 白色主题开关。打开后所有绘制颜色统一走 Palette.Flip：
+    /// 黑猫变白猫、深色台面变白台面、亮白高光变深色描边，彩色霓虹保留色相。
+    /// </summary>
+    public static bool LightMode
+    {
+        get => _lightMode;
+        set
+        {
+            if (_lightMode == value) return;
+            _lightMode = value;
+            BrushCache.Clear();
+        }
+    }
 
     private static SolidColorBrush B(Color c)
     {
@@ -234,10 +251,10 @@ public sealed class DjCatView : FrameworkElement
             };
 
             byte a = (byte)(150 * fade * (0.35 + pulse * 0.65) * (Playing ? 1.0 : 0.45));
-            var glow = B(Color.FromArgb((byte)(a * 0.22), c.R, c.G, c.B));
+            var glow = B(Palette.Pal(Color.FromArgb((byte)(a * 0.22), c.R, c.G, c.B)));
             dc.DrawEllipse(glow, null, new Point(x, y), 5.5, 5.5);
 
-            var dot = B(Color.FromArgb(a, c.R, c.G, c.B));
+            var dot = B(Palette.Pal(Color.FromArgb(a, c.R, c.G, c.B)));
             dc.DrawEllipse(dot, null, new Point(x, y), 1.4, 1.4);
         }
     }
@@ -251,8 +268,8 @@ public sealed class DjCatView : FrameworkElement
         float pulse = BeatPulse;
         double lift = pulse * 2.4;
 
-        Color mid = Light ? Color.FromRgb(0x3A, 0x34, 0x48) : FurMid;
-        Color deep = Light ? Color.FromRgb(0x24, 0x20, 0x30) : FurDeep;
+        Color mid = Light ? Palette.Pal(Color.FromRgb(0x3A, 0x34, 0x48)) : FurMid;
+        Color deep = Light ? Palette.Pal(Color.FromRgb(0x24, 0x20, 0x30)) : FurDeep;
 
         var body = new RadialGradientBrush
         {
@@ -276,7 +293,7 @@ public sealed class DjCatView : FrameworkElement
         }
         tail.Freeze();
 
-        var rimPen = new Pen(new SolidColorBrush(Color.FromArgb(Light ? (byte)74 : (byte)118, FurRim.R, FurRim.G, FurRim.B)), 13)
+        var rimPen = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(Light ? (byte)74 : (byte)118, FurRim.R, FurRim.G, FurRim.B))), 13)
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round
@@ -305,7 +322,7 @@ public sealed class DjCatView : FrameworkElement
         }
         torso.Freeze();
 
-        var torsoGlow = B(Color.FromArgb(Light ? (byte)16 : (byte)30, FurRim.R, FurRim.G, FurRim.B));
+        var torsoGlow = B(Palette.Pal(Color.FromArgb(Light ? (byte)16 : (byte)30, FurRim.R, FurRim.G, FurRim.B)));
         var tgPen = new Pen(torsoGlow, 5.5);
         tgPen.Freeze();
         dc.DrawGeometry(null, tgPen, torso);
@@ -318,7 +335,7 @@ public sealed class DjCatView : FrameworkElement
         var c = new Point(150, 54 - bob);
         float pulse = BeatPulse;
 
-        Color mid = Light ? Color.FromRgb(0x3A, 0x34, 0x48) : FurMid;
+        Color mid = Light ? Palette.Pal(Color.FromRgb(0x3A, 0x34, 0x48)) : FurMid;
         var head = new RadialGradientBrush
         {
             GradientOrigin = new Point(0.36, 0.26),
@@ -328,10 +345,10 @@ public sealed class DjCatView : FrameworkElement
         };
         head.GradientStops.Add(new GradientStop(FurLight, 0));
         head.GradientStops.Add(new GradientStop(mid, 0.42));
-        head.GradientStops.Add(new GradientStop(Light ? Color.FromRgb(0x1C, 0x18, 0x26) : FurDeep, 1));
+        head.GradientStops.Add(new GradientStop(Light ? Palette.Pal(Color.FromRgb(0x1C, 0x18, 0x26)) : FurDeep, 1));
         head.Freeze();
 
-        var outline = B(Color.FromArgb(Light ? (byte)90 : (byte)120, FurRim.R, FurRim.G, FurRim.B));
+        var outline = B(Palette.Pal(Color.FromArgb(Light ? (byte)90 : (byte)120, FurRim.R, FurRim.G, FurRim.B)));
         var rim = new Pen(outline, 1.1);
         rim.Freeze();
 
@@ -347,7 +364,7 @@ public sealed class DjCatView : FrameworkElement
         double openX = 7.4;
         if (openY < 0.9) openY = 0.9;
 
-        var eyeGlow = B(Color.FromArgb((byte)(90 + pulse * 90), EyeGlow.R, EyeGlow.G, EyeGlow.B));
+        var eyeGlow = B(Palette.Pal(Color.FromArgb((byte)(90 + pulse * 90), EyeGlow.R, EyeGlow.G, EyeGlow.B)));
         dc.DrawEllipse(eyeGlow, null, new Point(c.X - 13.5, c.Y), openX + 4.6, openY + 4.2);
         dc.DrawEllipse(eyeGlow, null, new Point(c.X + 13.5, c.Y), openX + 4.6, openY + 4.2);
 
@@ -380,7 +397,7 @@ public sealed class DjCatView : FrameworkElement
         dc.DrawGeometry(noseBrush, null, nose);
 
         // 嘴 ω
-        var mouthPen = new Pen(new SolidColorBrush(Color.FromArgb(190, 0xE8, 0xD8, 0xF0)), 1.2)
+        var mouthPen = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(190, 0xE8, 0xD8, 0xF0))), 1.2)
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round
@@ -398,7 +415,7 @@ public sealed class DjCatView : FrameworkElement
         dc.DrawGeometry(null, mouthPen, m);
 
         // 胡须
-        var whisker = new Pen(new SolidColorBrush(Color.FromArgb(120, 0xE9, 0xE2, 0xFF)), 0.9)
+        var whisker = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(120, 0xE9, 0xE2, 0xFF))), 0.9)
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round
@@ -436,7 +453,7 @@ public sealed class DjCatView : FrameworkElement
             ctx.LineTo(Shrink(c), true, false);
         }
         ig.Freeze();
-        var inner = B(Color.FromArgb(155, EarInner.R, EarInner.G, EarInner.B));
+        var inner = B(Palette.Pal(Color.FromArgb(155, EarInner.R, EarInner.G, EarInner.B)));
         dc.DrawGeometry(inner, null, ig);
     }
 
@@ -448,14 +465,14 @@ public sealed class DjCatView : FrameworkElement
         float level = BeatLevel;
 
         // 机身投影
-        dc.DrawRoundedRectangle(B(Color.FromArgb(120, 0, 0, 0)), null, new Rect(12, 124, 276, 90), 12, 12);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(120, 0, 0, 0))), null, new Rect(12, 124, 276, 90), 12, 12);
 
         // 面板：俯视厚板（参考图那种一体机）
         var board = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-        board.GradientStops.Add(new GradientStop(Color.FromRgb(0x24, 0x23, 0x2B), 0));
-        board.GradientStops.Add(new GradientStop(Color.FromRgb(0x15, 0x14, 0x19), 0.35));
-        board.GradientStops.Add(new GradientStop(Color.FromRgb(0x0A, 0x09, 0x0D), 0.85));
-        board.GradientStops.Add(new GradientStop(Color.FromRgb(0x0B, 0x0A, 0x0F), 1));
+        board.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x24, 0x23, 0x2B)), 0));
+        board.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x15, 0x14, 0x19)), 0.35));
+        board.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x0A, 0x09, 0x0D)), 0.85));
+        board.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x0B, 0x0A, 0x0F)), 1));
         board.Freeze();
         var panel = new StreamGeometry();
         using (var pg = panel.Open())
@@ -469,8 +486,8 @@ public sealed class DjCatView : FrameworkElement
         dc.DrawGeometry(board, null, panel);
         // 前脸厚度（靠自己这一侧）
         var lipFace = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-        lipFace.GradientStops.Add(new GradientStop(Color.FromRgb(0x18, 0x17, 0x1D), 0));
-        lipFace.GradientStops.Add(new GradientStop(Color.FromRgb(0x04, 0x04, 0x06), 1));
+        lipFace.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x18, 0x17, 0x1D)), 0));
+        lipFace.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x04, 0x04, 0x06)), 1));
         lipFace.Freeze();
         var face = new StreamGeometry();
         using (var fg = face.Open())
@@ -483,25 +500,25 @@ public sealed class DjCatView : FrameworkElement
         face.Freeze();
         dc.DrawGeometry(lipFace, null, face);
 
-        dc.DrawLine(new Pen(B(Color.FromArgb(150, 0x00, 0x00, 0x00)), 0.9),
+        dc.DrawLine(new Pen(B(Palette.Pal(Color.FromArgb(150, 0x00, 0x00, 0x00))), 0.9),
             new Point(11.0, 203.2), new Point(289.0, 203.2));
-        dc.DrawLine(new Pen(B(Color.FromArgb(58, 0xB9, 0xA8, 0xFF)), 1.0),
+        dc.DrawLine(new Pen(B(Palette.Pal(Color.FromArgb(58, 0xB9, 0xA8, 0xFF))), 1.0),
             new Point(16.0, 214.6), new Point(284.0, 214.6));
 
         // 顶边高光（板材厚度）
-        var topEdge = new Pen(B(Color.FromArgb(120, 0xD8, 0xD4, 0xE8)), 1.3);
+        var topEdge = new Pen(B(Palette.Pal(Color.FromArgb(120, 0xD8, 0xD4, 0xE8))), 1.3);
         topEdge.Freeze();
         dc.DrawLine(topEdge, new Point(27, 118.9), new Point(273, 118.9));
 
         // 底板裙边
-        dc.DrawRectangle(B(Color.FromRgb(0x05, 0x05, 0x08)), null, new Rect(14, 215, 272, 3));
-        var footGlow = new Pen(B(Color.FromArgb((byte)(38 + pulse * 46), 0x8B, 0x6C, 0xFF)), 1.1);
+        dc.DrawRectangle(B(Palette.Pal(Color.FromRgb(0x05, 0x05, 0x08))), null, new Rect(14, 215, 272, 3));
+        var footGlow = new Pen(B(Palette.Pal(Color.FromArgb((byte)(38 + pulse * 46), 0x8B, 0x6C, 0xFF))), 1.1);
         footGlow.Freeze();
         dc.DrawLine(footGlow, new Point(24, 216.6), new Point(276, 216.6));
 
         // 左右分区淡光，让两 deck 与中央 mixer 有层次
-        dc.DrawRoundedRectangle(B(Color.FromArgb(16, 0xFF, 0xFF, 0xFF)), null, new Rect(16, 122, 82, 84), 7, 7);
-        dc.DrawRoundedRectangle(B(Color.FromArgb(16, 0xFF, 0xFF, 0xFF)), null, new Rect(202, 122, 82, 84), 7, 7);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(16, 0xFF, 0xFF, 0xFF))), null, new Rect(16, 122, 82, 84), 7, 7);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(16, 0xFF, 0xFF, 0xFF))), null, new Rect(202, 122, 82, 84), 7, 7);
 
         // ---- 左 deck ----
         DrawMiniKeys(dc, 44, 123.5, 3);
@@ -528,9 +545,9 @@ public sealed class DjCatView : FrameworkElement
     /// <summary>转盘上方那排小方键</summary>
     private void DrawSmallKnob(DrawingContext dc, double x, double y)
     {
-        dc.DrawEllipse(B(Color.FromArgb(150, 0, 0, 0)), null, new Point(x, y + 1.2), 5.4, 5.4);
-        dc.DrawEllipse(B(Color.FromRgb(0x2C, 0x2B, 0x35)), new Pen(B(Color.FromRgb(0x4E, 0x4D, 0x5C)), 0.8), new Point(x, y), 5.0, 5.0);
-        dc.DrawEllipse(B(Color.FromArgb(160, 0xF0, 0xEE, 0xFF)), null, new Point(x, y - 1.8), 0.9, 2.2);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromArgb(150, 0, 0, 0))), null, new Point(x, y + 1.2), 5.4, 5.4);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0x2C, 0x2B, 0x35))), new Pen(B(Palette.Pal(Color.FromRgb(0x4E, 0x4D, 0x5C))), 0.8), new Point(x, y), 5.0, 5.0);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromArgb(160, 0xF0, 0xEE, 0xFF))), null, new Point(x, y - 1.8), 0.9, 2.2);
     }
 
     private void DrawMiniKeys(DrawingContext dc, double cx, double y, int count)
@@ -540,8 +557,8 @@ public sealed class DjCatView : FrameworkElement
         for (int i = 0; i < count; i++)
         {
             var r = new Rect(x0 + i * step, y - 2.4, 6, 4.8);
-            dc.DrawRoundedRectangle(B(Color.FromRgb(0x3A, 0x39, 0x44)), null, r, 1.4, 1.4);
-            dc.DrawRoundedRectangle(B(Color.FromArgb(70, 0xFF, 0xFF, 0xFF)), null,
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromRgb(0x3A, 0x39, 0x44))), null, r, 1.4, 1.4);
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(70, 0xFF, 0xFF, 0xFF))), null,
                 new Rect(r.X, r.Y, r.Width, 1.4), 0.7, 0.7);
         }
     }
@@ -555,21 +572,21 @@ public sealed class DjCatView : FrameworkElement
         {
             double x = x0 + i * step;
             bool play = right && i == 1;
-            Color ring = play ? Color.FromRgb(0x5C, 0xFF, 0xB0) : Color.FromRgb(0x5A, 0x58, 0x68);
-            dc.DrawEllipse(B(Color.FromRgb(0x24, 0x23, 0x2C)), new Pen(B(ring), 1.0), new Point(x, y), 3.6, 3.6);
+            Color ring = play ? Palette.Pal(Color.FromRgb(0x5C, 0xFF, 0xB0)) : Palette.Pal(Color.FromRgb(0x5A, 0x58, 0x68));
+            dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0x24, 0x23, 0x2C))), new Pen(B(ring), 1.0), new Point(x, y), 3.6, 3.6);
             if (play)
-                dc.DrawEllipse(B(Color.FromArgb(200, 0x5C, 0xFF, 0xB0)), null, new Point(x, y), 1.7, 1.7);
+                dc.DrawEllipse(B(Palette.Pal(Color.FromArgb(200, 0x5C, 0xFF, 0xB0))), null, new Point(x, y), 1.7, 1.7);
             else
-                dc.DrawEllipse(B(Color.FromArgb(90, 0xD8, 0xD4, 0xE8)), null, new Point(x, y), 1.0, 1.0);
+                dc.DrawEllipse(B(Palette.Pal(Color.FromArgb(90, 0xD8, 0xD4, 0xE8))), null, new Point(x, y), 1.0, 1.0);
         }
 
         // 下角 4 x 2 彩色小 pad
         Color[] cols =
         {
-            Color.FromRgb(0x8B, 0x6C, 0xFF), Color.FromRgb(0xB4, 0x8C, 0xFF),
-            Color.FromRgb(0xFF, 0x8F, 0xC8), Color.FromRgb(0xFF, 0x63, 0xB0),
-            Color.FromRgb(0x5C, 0xFF, 0xB0), Color.FromRgb(0x2B, 0xE6, 0xF0),
-            Color.FromRgb(0xFF, 0xC4, 0x4D), Color.FromRgb(0xFF, 0x9A, 0x5C)
+            Palette.Pal(Color.FromRgb(0x8B, 0x6C, 0xFF)), Palette.Pal(Color.FromRgb(0xB4, 0x8C, 0xFF)),
+            Palette.Pal(Color.FromRgb(0xFF, 0x8F, 0xC8)), Palette.Pal(Color.FromRgb(0xFF, 0x63, 0xB0)),
+            Palette.Pal(Color.FromRgb(0x5C, 0xFF, 0xB0)), Palette.Pal(Color.FromRgb(0x2B, 0xE6, 0xF0)),
+            Palette.Pal(Color.FromRgb(0xFF, 0xC4, 0x4D)), Palette.Pal(Color.FromRgb(0xFF, 0x9A, 0x5C))
         };
         double pw = 9, ph = 4.6;
         double px0 = cx - (4 * pw + 3 * 2.0) / 2;
@@ -580,9 +597,9 @@ public sealed class DjCatView : FrameworkElement
             double y2 = y + 5.0 + row * (ph + 1.2);
             Color c = cols[(i + (right ? 3 : 0)) % cols.Length];
             float lit = BeatPulse;
-            dc.DrawRoundedRectangle(B(Color.FromArgb((byte)(18 + lit * 30), c.R, c.G, c.B)), null,
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb((byte)(18 + lit * 30), c.R, c.G, c.B))), null,
                 new Rect(x - 0.7, y2 - 0.7, pw + 1.4, ph + 1.4), 1.8, 1.8);
-            dc.DrawRoundedRectangle(B(Color.FromArgb((byte)(92 + lit * 54), c.R, c.G, c.B)), null,
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb((byte)(92 + lit * 54), c.R, c.G, c.B))), null,
                 new Rect(x, y2, pw, ph), 1.4, 1.4);
         }
     }
@@ -593,17 +610,17 @@ public sealed class DjCatView : FrameworkElement
         // 屏幕先只留背板：不要字、不要内容，只要一块立起的黑玻璃
         var r = new Rect(134, 120.5, 32, 14.5);
 
-        dc.DrawRoundedRectangle(B(Color.FromArgb(120, 0, 0, 0)), null,
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(120, 0, 0, 0))), null,
             new Rect(r.X - 0.6, r.Y + 1.4, r.Width + 1.2, r.Height + 1.0), 2.2, 2.2);
 
         var glass = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-        glass.GradientStops.Add(new GradientStop(Color.FromRgb(0x10, 0x11, 0x18), 0));
-        glass.GradientStops.Add(new GradientStop(Color.FromRgb(0x04, 0x04, 0x08), 0.55));
-        glass.GradientStops.Add(new GradientStop(Color.FromRgb(0x02, 0x02, 0x05), 1));
+        glass.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x10, 0x11, 0x18)), 0));
+        glass.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x04, 0x04, 0x08)), 0.55));
+        glass.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x02, 0x02, 0x05)), 1));
         glass.Freeze();
-        dc.DrawRoundedRectangle(glass, new Pen(B(Color.FromArgb(190, 0x5E, 0x5C, 0x70)), 0.8), r, 1.8, 1.8);
+        dc.DrawRoundedRectangle(glass, new Pen(B(Palette.Pal(Color.FromArgb(190, 0x5E, 0x5C, 0x70))), 0.8), r, 1.8, 1.8);
 
-        dc.DrawLine(new Pen(B(Color.FromArgb(46, 0xFF, 0xFF, 0xFF)), 0.7),
+        dc.DrawLine(new Pen(B(Palette.Pal(Color.FromArgb(46, 0xFF, 0xFF, 0xFF))), 0.7),
             new Point(r.X + 2.4, r.Y + 2.0), new Point(r.Right - 2.4, r.Y + 2.0));
     }
 
@@ -616,7 +633,7 @@ public sealed class DjCatView : FrameworkElement
             double lit = level * 12;
             Color c = i < 7 ? Mint : i < 10 ? Amber : Pink;
             byte a = (byte)(i < lit ? 240 : 26);
-            dc.DrawRoundedRectangle(B(Color.FromArgb(a, c.R, c.G, c.B)), null, new Rect(x, y, 3.4, 2.0), 0.8, 0.8);
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(a, c.R, c.G, c.B))), null, new Rect(x, y, 3.4, 2.0), 0.8, 0.8);
         }
     }
 
@@ -628,11 +645,11 @@ public sealed class DjCatView : FrameworkElement
         double ringR = r - 4.4;
 
         // 凹槽
-        dc.DrawEllipse(B(Color.FromRgb(0x04, 0x04, 0x07)), null, c, r + 2.0, r + 2.0);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0x04, 0x04, 0x07))), null, c, r + 2.0, r + 2.0);
 
         // 外圈金属
-        dc.DrawEllipse(B(Color.FromRgb(0x2C, 0x2B, 0x35)),
-            new Pen(B(Color.FromRgb(0x50, 0x4F, 0x5E)), 1.5), c, r, r);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0x2C, 0x2B, 0x35))),
+            new Pen(B(Palette.Pal(Color.FromRgb(0x50, 0x4F, 0x5E))), 1.5), c, r, r);
 
         // 内盘
         var face = new RadialGradientBrush
@@ -642,13 +659,13 @@ public sealed class DjCatView : FrameworkElement
             RadiusX = 0.72,
             RadiusY = 0.72
         };
-        face.GradientStops.Add(new GradientStop(Color.FromRgb(0x22, 0x21, 0x2A), 0));
-        face.GradientStops.Add(new GradientStop(Color.FromRgb(0x0A, 0x0A, 0x0F), 1));
+        face.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x22, 0x21, 0x2A)), 0));
+        face.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x0A, 0x0A, 0x0F)), 1));
         face.Freeze();
         dc.DrawEllipse(face, null, c, r - 1.6, r - 1.6);
 
         // 放射密纹：跟着转速走，暂停就静止
-        var spoke = new Pen(new SolidColorBrush(Color.FromArgb(34, 0xFF, 0xFF, 0xFF)), 0.5);
+        var spoke = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(34, 0xFF, 0xFF, 0xFF))), 0.5);
         spoke.Freeze();
         for (int i = 0; i < 64; i++)
         {
@@ -659,15 +676,15 @@ public sealed class DjCatView : FrameworkElement
         }
 
         // 白色发光环：参考图最醒目的那圈，画在内盘之上
-        var halo = new Pen(B(Color.FromArgb((byte)(44 + pulse * 80), 0xFF, 0xFF, 0xFF)), 7.5);
+        var halo = new Pen(B(Palette.Pal(Color.FromArgb((byte)(44 + pulse * 80), 0xFF, 0xFF, 0xFF))), 7.5);
         halo.Freeze();
         dc.DrawEllipse(null, halo, c, ringR, ringR);
 
-        var ring = new Pen(B(Color.FromArgb(242, 0xF8, 0xF6, 0xFF)), 2.7);
+        var ring = new Pen(B(Palette.Pal(Color.FromArgb(242, 0xF8, 0xF6, 0xFF))), 2.7);
         ring.Freeze();
         dc.DrawEllipse(null, ring, c, ringR, ringR);
 
-        var inner = new Pen(B(Color.FromArgb(110, 0xF0, 0xEE, 0xFF)), 0.9);
+        var inner = new Pen(B(Palette.Pal(Color.FromArgb(110, 0xF0, 0xEE, 0xFF))), 0.9);
         inner.Freeze();
         dc.DrawEllipse(null, inner, c, ringR - 3.4, ringR - 3.4);
         dc.DrawEllipse(null, inner, c, ringR - 6.2, ringR - 6.2);
@@ -682,15 +699,15 @@ public sealed class DjCatView : FrameworkElement
             g.ArcTo(p1, new Size(ringR, ringR), 0, false, SweepDirection.Clockwise, true, false);
         }
         mark.Freeze();
-        var markPen = new Pen(B(Color.FromArgb(255, 0xFF, 0xFF, 0xFF)), 3.2);
+        var markPen = new Pen(B(Palette.Pal(Color.FromArgb(255, 0xFF, 0xFF, 0xFF))), 3.2);
         markPen.Freeze();
         dc.DrawGeometry(null, markPen, mark);
 
         // 中心盘 + 银轴
-        dc.DrawEllipse(B(Color.FromRgb(0x0A, 0x0A, 0x0F)),
-            new Pen(B(Color.FromArgb(110, 0xE8, 0xE4, 0xF8)), 1.0), c, 8.2, 8.2);
-        dc.DrawEllipse(B(Color.FromRgb(0xD8, 0xD4, 0xE6)), null, c, 2.6, 2.6);
-        dc.DrawEllipse(B(Color.FromArgb(140, 0xFF, 0xFF, 0xFF)), null, c, 1.1, 1.1);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0x0A, 0x0A, 0x0F))),
+            new Pen(B(Palette.Pal(Color.FromArgb(110, 0xE8, 0xE4, 0xF8))), 1.0), c, 8.2, 8.2);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromRgb(0xD8, 0xD4, 0xE6))), null, c, 2.6, 2.6);
+        dc.DrawEllipse(B(Palette.Pal(Color.FromArgb(140, 0xFF, 0xFF, 0xFF))), null, c, 1.1, 1.1);
     }
 
     /// <summary>中央：4x4 打击垫 + 双推子 + 交叉推子</summary>
@@ -698,14 +715,14 @@ public sealed class DjCatView : FrameworkElement
     {
         Color[] keyCols =
         {
-            Color.FromRgb(0x8B, 0x6C, 0xFF),
-            Color.FromRgb(0xFF, 0x63, 0xB0),
-            Color.FromRgb(0xFF, 0x9A, 0x5C),
-            Color.FromRgb(0x5C, 0xFF, 0xB0),
-            Color.FromRgb(0x2B, 0xE6, 0xF0),
-            Color.FromRgb(0x6C, 0x9B, 0xFF),
-            Color.FromRgb(0xFF, 0xD2, 0x4D),
-            Color.FromRgb(0xFF, 0x5C, 0x7A)
+            Palette.Pal(Color.FromRgb(0x8B, 0x6C, 0xFF)),
+            Palette.Pal(Color.FromRgb(0xFF, 0x63, 0xB0)),
+            Palette.Pal(Color.FromRgb(0xFF, 0x9A, 0x5C)),
+            Palette.Pal(Color.FromRgb(0x5C, 0xFF, 0xB0)),
+            Palette.Pal(Color.FromRgb(0x2B, 0xE6, 0xF0)),
+            Palette.Pal(Color.FromRgb(0x6C, 0x9B, 0xFF)),
+            Palette.Pal(Color.FromRgb(0xFF, 0xD2, 0x4D)),
+            Palette.Pal(Color.FromRgb(0xFF, 0x5C, 0x7A))
         };
 
         for (int i = 0; i < 8; i++)
@@ -721,16 +738,16 @@ public sealed class DjCatView : FrameworkElement
 
             if (hit)
             {
-                dc.DrawRoundedRectangle(B(Color.FromArgb(150, c.R, c.G, c.B)), null,
+                dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(150, c.R, c.G, c.B))), null,
                     new Rect(r.X - 3.2, r.Y - 3.2, r.Width + 6.4, r.Height + 6.4), 6, 6);
-                dc.DrawRoundedRectangle(B(Color.FromArgb(80, 0xFF, 0xFF, 0xFF)), null,
+                dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb(80, 0xFF, 0xFF, 0xFF))), null,
                     new Rect(r.X - 1.5, r.Y - 1.5, r.Width + 3.0, r.Height + 3.0), 5, 5);
             }
 
-            dc.DrawRoundedRectangle(B(Color.FromArgb((byte)(hit ? 250 : 150), c.R, c.G, c.B)),
-                new Pen(B(Color.FromArgb((byte)(hit ? 255 : 190), 0xFF, 0xFF, 0xFF)), 0.5), r, 2.2, 2.2);
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb((byte)(hit ? 250 : 150), c.R, c.G, c.B))),
+                new Pen(B(Palette.Pal(Color.FromArgb((byte)(hit ? 255 : 190), 0xFF, 0xFF, 0xFF))), 0.5), r, 2.2, 2.2);
 
-            dc.DrawRoundedRectangle(B(Color.FromArgb((byte)(hit ? 210 : 90), 0xFF, 0xFF, 0xFF)), null,
+            dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromArgb((byte)(hit ? 210 : 90), 0xFF, 0xFF, 0xFF))), null,
                 new Rect(r.X + 1.1, r.Y + 1.0, r.Width - 2.2, 1.8), 0.9, 0.9);
         }
 
@@ -740,10 +757,10 @@ public sealed class DjCatView : FrameworkElement
 
         // 交叉推子
         double trackTop = 194;
-        dc.DrawRoundedRectangle(B(Color.FromRgb(0x08, 0x08, 0x0C)), null, new Rect(122, trackTop, 56, 3.4), 1.7, 1.7);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromRgb(0x08, 0x08, 0x0C))), null, new Rect(122, trackTop, 56, 3.4), 1.7, 1.7);
         double cx = 124 + Math.Clamp(level, 0, 1) * 50;
-        dc.DrawRoundedRectangle(B(Color.FromRgb(0xE8, 0xE4, 0xF4)),
-            new Pen(B(Color.FromArgb(150, 0x8B, 0x6C, 0xFF)), 0.6), new Rect(cx, trackTop - 2.4, 5.4, 8.2), 1.4, 1.4);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromRgb(0xE8, 0xE4, 0xF4))),
+            new Pen(B(Palette.Pal(Color.FromArgb(150, 0x8B, 0x6C, 0xFF))), 0.6), new Rect(cx, trackTop - 2.4, 5.4, 8.2), 1.4, 1.4);
     }
 
 
@@ -754,16 +771,16 @@ public sealed class DjCatView : FrameworkElement
         var tf = new Typeface(new FontFamily("Segoe UI, Arial"), FontStyles.Normal,
             FontWeights.Bold, FontStretches.Normal);
         var ft = new FormattedText("TXJ", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            tf, 4.6, B(Color.FromArgb(150, 0xDE, 0xD8, 0xF6)), 1.0);
+            tf, 4.6, B(Palette.Pal(Color.FromArgb(150, 0xDE, 0xD8, 0xF6))), 1.0);
         dc.DrawText(ft, new Point(30.0, 201.6));
     }
     private static void DrawVFader(DrawingContext dc, double x, double y0, double y1, double pos)
     {
-        dc.DrawRoundedRectangle(B(Color.FromRgb(0x07, 0x07, 0x0B)), null, new Rect(x - 1.4, y0, 2.8, y1 - y0), 1, 1);
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromRgb(0x07, 0x07, 0x0B))), null, new Rect(x - 1.4, y0, 2.8, y1 - y0), 1, 1);
         double cy = y1 - (y1 - y0) * pos;
-        dc.DrawRoundedRectangle(B(Color.FromRgb(0xE6, 0xE2, 0xF2)),
-            new Pen(B(Color.FromArgb(120, 0x8B, 0x6C, 0xFF)), 0.5), new Rect(x - 3.6, cy - 3.2, 7.2, 6.4), 1.4, 1.4);
-        dc.DrawRectangle(B(Color.FromArgb(150, 0xFF, 0xFF, 0xFF)), null, new Rect(x - 3.0, cy - 1.6, 6.0, 0.9));
+        dc.DrawRoundedRectangle(B(Palette.Pal(Color.FromRgb(0xE6, 0xE2, 0xF2))),
+            new Pen(B(Palette.Pal(Color.FromArgb(120, 0x8B, 0x6C, 0xFF))), 0.5), new Rect(x - 3.6, cy - 3.2, 7.2, 6.4), 1.4, 1.4);
+        dc.DrawRectangle(B(Palette.Pal(Color.FromArgb(150, 0xFF, 0xFF, 0xFF))), null, new Rect(x - 3.0, cy - 1.6, 6.0, 0.9));
     }
 
     /// <summary>16 个打击垫的中心点</summary>
@@ -775,7 +792,7 @@ public sealed class DjCatView : FrameworkElement
 
     private void DrawKnob(DrawingContext dc, Point c, double r)
     {
-        var baseRing = B(Color.FromRgb(0x2E, 0x2C, 0x38));
+        var baseRing = B(Palette.Pal(Color.FromRgb(0x2E, 0x2C, 0x38)));
         dc.DrawEllipse(baseRing, null, c, r, r);
 
         var cap = new RadialGradientBrush
@@ -785,12 +802,12 @@ public sealed class DjCatView : FrameworkElement
             RadiusX = 0.6,
             RadiusY = 0.6
         };
-        cap.GradientStops.Add(new GradientStop(Color.FromRgb(0x6E, 0x6B, 0x7E), 0));
-        cap.GradientStops.Add(new GradientStop(Color.FromRgb(0x24, 0x22, 0x2E), 1));
+        cap.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x6E, 0x6B, 0x7E)), 0));
+        cap.GradientStops.Add(new GradientStop(Palette.Pal(Color.FromRgb(0x24, 0x22, 0x2E)), 1));
         cap.Freeze();
         dc.DrawEllipse(cap, null, c, r * 0.78, r * 0.78);
 
-        var notch = new Pen(new SolidColorBrush(Color.FromArgb(210, 0xD8, 0xD2, 0xF0)), 1.0)
+        var notch = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(210, 0xD8, 0xD2, 0xF0))), 1.0)
         {
             StartLineCap = PenLineCap.Round
         };
@@ -807,8 +824,8 @@ public sealed class DjCatView : FrameworkElement
     {
         float pulse = BeatPulse;
 
-        var paw = B(Light ? Color.FromRgb(0x2A, 0x2A, 0x34) : Color.FromRgb(0x0A, 0x0A, 0x0E));
-        var pawEdge = new Pen(new SolidColorBrush(Color.FromArgb(26, 0xD8, 0xD2, 0xF0)), 0.9);
+        var paw = B(Light ? Palette.Pal(Color.FromRgb(0x2A, 0x2A, 0x34)) : Palette.Pal(Color.FromRgb(0x0A, 0x0A, 0x0E)));
+        var pawEdge = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(26, 0xD8, 0xD2, 0xF0))), 0.9);
         pawEdge.Freeze();
 
         // 左爪：搭在左唱盘上
@@ -846,10 +863,10 @@ public sealed class DjCatView : FrameworkElement
 
     private void DrawToes(DrawingContext dc, double x, double y)
     {
-        var glint = B(Color.FromArgb(60, 0xEC, 0xE2, 0xFF));
+        var glint = B(Palette.Pal(Color.FromArgb(60, 0xEC, 0xE2, 0xFF)));
         dc.DrawEllipse(glint, null, new Point(x - 3.4, y - 2.8), 5.2, 2.4);
 
-        var slit = new Pen(new SolidColorBrush(Color.FromArgb(150, 0x14, 0x10, 0x1E)), 0.8);
+        var slit = new Pen(new SolidColorBrush(Palette.Pal(Color.FromArgb(150, 0x14, 0x10, 0x1E))), 0.8);
         slit.Freeze();
         for (int i = -1; i <= 1; i++)
             dc.DrawLine(slit, new Point(x + i * 4.0, y + 3.6), new Point(x + i * 4.5, y + 7.2));

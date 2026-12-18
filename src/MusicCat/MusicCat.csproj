@@ -13,8 +13,8 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.7.2</Version>
-    <FileVersion>1.7.2.0</FileVersion>
+    <Version>1.8.0</Version>
+    <FileVersion>1.8.0.0</FileVersion>
     <AssemblyTitle>Music Cat</AssemblyTitle>
     <Product>Music Cat · 桌面打碟猫</Product>
     <Company>极帧社 FrameLab FY</Company>

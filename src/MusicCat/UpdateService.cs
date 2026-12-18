@@ -20,7 +20,7 @@ public sealed record ChangelogEntry(string Version, string Date, string[] Notes)
 /// </summary>
 public static class UpdateService
 {
-    public const string Current = "1.7.2";
+    public const string Current = "1.8.0";
 
     /// <summary>官网 / 下载页根地址，来自 SiteConfig（开源版只有占位域名）。</summary>
     public static string SiteUrl => SiteConfig.Base;
@@ -38,7 +38,7 @@ public static class UpdateService
             AllowAutoRedirect = true
         };
         var c = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(12) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("MusicCat/1.7");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("MusicCat/1.8");
         c.DefaultRequestHeaders.Accept.ParseAdd("application/json, */*");
         c.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         return c;
@@ -46,6 +46,13 @@ public static class UpdateService
 
     public static readonly ChangelogEntry[] Changelog =
     {
+        new("1.8.0", "2026-12-19", new[]
+        {
+            "设置新增「主题」：跟随系统 / 深色 / 白色，切换后挂件与设置页一起变",
+            "白色主题：猫、打碟机、底部播放器、设置页整体变白，绿色眼睛、黑瞳孔和彩色打击垫保持原样",
+            "设置新增「语言」：中文 / English，整个设置页与更新日志即时切换",
+            "修复白色主题下淡色文字发白看不清的问题，正文与按钮统一压深"
+        }),
         new("1.7.2", "2026-12-18", new[]
         {
             "开源整理：站点与更新源地址全部抽到 SiteConfig，源码里不再写死任何第三方域名",

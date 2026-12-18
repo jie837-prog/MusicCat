@@ -21,6 +21,13 @@ public enum CatCollapse
     BarOnly = 2
 }
 
+/// <summary>界面语言：简体中文 / English。</summary>
+public enum CatLanguage
+{
+    Zh = 0,
+    En = 1
+}
+
 public sealed class MirrorSpot
 {
     public double Left { get; set; } = double.NaN;
@@ -44,6 +51,12 @@ public sealed class CatSettings
 
     /// <summary>质感。</summary>
     public CatSkin Skin { get; set; } = CatSkin.Dark;
+
+    /// <summary>界面主题：跟随系统 / 深色 / 白色。</summary>
+    public CatTheme Theme { get; set; } = CatTheme.System;
+
+    /// <summary>界面语言：中文 / English。</summary>
+    public CatLanguage Language { get; set; } = CatLanguage.Zh;
 
     /// <summary>锁定后禁用拖拽与缩放，防误触。</summary>
     public bool Locked { get; set; }

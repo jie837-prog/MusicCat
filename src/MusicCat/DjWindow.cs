@@ -311,7 +311,7 @@ public partial class DjWindow : Window
             {
                 Text = "词",
                 FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromArgb(0xD0, 0xF3, 0xEF, 0xFF)),
+                Foreground = new SolidColorBrush(Palette.Pal(Color.FromArgb(0xD0, 0xF3, 0xEF, 0xFF))),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             }
@@ -1049,7 +1049,6 @@ public partial class DjWindow : Window
         try
         {
             _root.UpdateLayout();
-            try { System.IO.File.WriteAllText(@"D:\FrameLab\_shots\diag.txt", $"root={_root.ActualWidth:0.#}x{_root.ActualHeight:0.#} cat={_cat.ActualWidth:0.#}x{_cat.ActualHeight:0.#} host={_catHost.ActualWidth:0.#}x{_catHost.ActualHeight:0.#} win={ActualWidth:0.#}x{ActualHeight:0.#} rootW={_root.Width} collapse={_s.Collapse} rs={_cat.RenderSize} clip={_cat.Clip} music={_music.Title}|{_music.Artist}|{_music.SourceApp}|{_music.IsPlaying}|lyr={_lyrics.Lines.Count}|{_lyrics.Source}"); } catch { }
             var oldBg = _root.Background;
             var oldRt = _root.RenderTransform;
             _root.RenderTransform = Transform.Identity;
@@ -1098,7 +1097,8 @@ public partial class DjWindow : Window
         ApplyCollapse();
         ApplyThemeColors();
         _beat.SetSensitivity(_s.Sensitivity);
-        _cat.Light = ThemeManager.IsLight;
+        DjCatView.LightMode = ThemeManager.IsLight;
+        _cat.Light = false;
         _cat.Saver = _s.PowerSaver;
 
         if (_frameTimer != null)
@@ -1143,9 +1143,17 @@ public partial class DjWindow : Window
         accent.Freeze();
         _fill.Background = accent;
 
-        var knobBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+        var knobBrush = new SolidColorBrush(light ? Color.FromRgb(0x2B, 0x23, 0x40) : Color.FromRgb(0xFF, 0xFF, 0xFF));
         knobBrush.Freeze();
         _knob.Fill = knobBrush;
+
+        // 底部整条播放器的底：深色主题是黑玻璃，白色主题换成白玻璃
+        Color barBg = light ? Color.FromArgb(0xEE, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0xE8, 0x09, 0x07, 0x0E);
+        Color barEdge = light ? Color.FromArgb(0x1A, 0x00, 0x00, 0x00) : Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF);
+        var barBgBrush = new SolidColorBrush(barBg); barBgBrush.Freeze();
+        var barEdgeBrush = new SolidColorBrush(barEdge); barEdgeBrush.Freeze();
+        _ctlHost.Background = barBgBrush;
+        _ctlHost.BorderBrush = barEdgeBrush;
 
         _playBtn.SetColor(main);
         foreach (Border b in _deskKeys)
@@ -1153,7 +1161,8 @@ public partial class DjWindow : Window
             if (b.Tag is TextBlock t) t.Foreground = soft;
         }
 
-        _cat.Light = light;
+        DjCatView.LightMode = light;
+        _cat.Light = false;
         PaintRoot();
 
     }
