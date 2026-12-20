@@ -139,7 +139,7 @@ It is not a screen recorder and not an ordinary floating-lyrics plugin. It is a 
 </details>
 
 <details>
-<summary><b>设置窗口 · 五个页面 / Settings, five pages</b>（5 张）</summary>
+<summary><b>设置窗口 · 五个页面 / Settings, five pages</b>（6 张）</summary>
 <br>
 <table>
 <tr>
