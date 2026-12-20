@@ -112,18 +112,28 @@ It is not a screen recorder and not an ordinary floating-lyrics plugin. It is a 
 </details>
 
 <details>
-<summary><b>十种语言界面 / Ten-language UI</b>（5 张）</summary>
+<summary><b>十种语言界面 / Ten-language UI</b>（10 张）</summary>
 <br>
 <table>
 <tr>
-<td align="center"><a href="docs/shot-widget-en.png"><img src="docs/shot-widget-en.png" width="230"></a><br><sub>English</sub></td>
-<td align="center"><a href="docs/shot-widget-ja.png"><img src="docs/shot-widget-ja.png" width="230"></a><br><sub>日本語</sub></td>
-<td align="center"><a href="docs/shot-widget-ko.png"><img src="docs/shot-widget-ko.png" width="230"></a><br><sub>한국어</sub></td>
+<td align="center"><a href="docs/shot-settings-language.png"><img src="docs/shot-settings-language.png" width="300"></a><br><sub>简体中文</sub></td>
+<td align="center"><a href="docs/shot-settings-language-hant.png"><img src="docs/shot-settings-language-hant.png" width="300"></a><br><sub>繁體中文</sub></td>
+<td align="center"><a href="docs/shot-settings-language-en.png"><img src="docs/shot-settings-language-en.png" width="300"></a><br><sub>English</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="docs/shot-widget-ru.png"><img src="docs/shot-widget-ru.png" width="230"></a><br><sub>Русский</sub></td>
-<td align="center"><a href="docs/shot-widget-hant.png"><img src="docs/shot-widget-hant.png" width="230"></a><br><sub>繁體中文</sub></td>
-<td align="center"><sub>另外支持<br>Español · Français<br>Deutsch · Português</sub></td>
+<td align="center"><a href="docs/shot-settings-language-ko.png"><img src="docs/shot-settings-language-ko.png" width="300"></a><br><sub>한국어</sub></td>
+<td align="center"><a href="docs/shot-settings-language-ja.png"><img src="docs/shot-settings-language-ja.png" width="300"></a><br><sub>日本語</sub></td>
+<td align="center"><a href="docs/shot-settings-language-ru.png"><img src="docs/shot-settings-language-ru.png" width="300"></a><br><sub>Русский</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/shot-settings-language-es.png"><img src="docs/shot-settings-language-es.png" width="300"></a><br><sub>Español</sub></td>
+<td align="center"><a href="docs/shot-settings-language-fr.png"><img src="docs/shot-settings-language-fr.png" width="300"></a><br><sub>Français</sub></td>
+<td align="center"><a href="docs/shot-settings-language-de.png"><img src="docs/shot-settings-language-de.png" width="300"></a><br><sub>Deutsch</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/shot-settings-language-pt.png"><img src="docs/shot-settings-language-pt.png" width="300"></a><br><sub>Português</sub></td>
+<td align="center"><sub>切换后立即生效<br>设置窗、托盘、挂件同步</sub></td>
+<td align="center"><sub>Settings, tray and widget<br>switch together</sub></td>
 </tr>
 </table>
 </details>
